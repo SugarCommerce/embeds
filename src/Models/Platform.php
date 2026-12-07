@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Embeds\Models;
 
 /**
- * Enum Platform
- *
  * A closed list, and that is the feature. Anything not named here is not a
  * platform as far as this library is concerned, which is what lets a caller
  * put the result in an iframe or behind an icon without wondering where it

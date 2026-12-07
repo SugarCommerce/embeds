@@ -16,8 +16,6 @@ use SugarCommerce\Embeds\Models\Platform;
 use SugarCommerce\Embeds\Models\Theme;
 
 /**
- * Trait Handlers
- *
  * WordPress's wp_embed_register_handler(), with the player embed() builds.
  *
  * @since 1.0.0

@@ -15,8 +15,6 @@ namespace SugarCommerce\Embeds\Traits\Embeds;
 use SugarCommerce\Embeds\Models\Platform;
 
 /**
- * Trait Parsing
- *
  * https on the default port with no credentials, a bounded length and no
  * control characters; plain query pairs; exact host matching.
  *

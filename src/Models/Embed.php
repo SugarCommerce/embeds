@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Embeds\Models;
 
 /**
- * Class Embed
- *
  * Everything a caller needs to write an iframe, and nothing it has to work
  * out for itself. In particular the shape: a video wants an aspect ratio and
  * will letterbox at any width, while an audio player is a fixed number of

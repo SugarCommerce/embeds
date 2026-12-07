@@ -20,8 +20,6 @@ use SugarCommerce\Embeds\Traits\Embeds\Parsing;
 use SugarCommerce\Embeds\Traits\Embeds\Players;
 
 /**
- * Class Embeds
- *
  * The one rule this library exists to keep: **the string that arrives is
  * never the string that is rendered**. Every method here pulls an id out of a
  * URL, checks it against a strict pattern, and builds a fresh source from

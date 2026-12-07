@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Embeds\Models;
 
 /**
- * Enum Theme
- *
  * This changes only the platforms whose chrome is ours to set, which today
  * means Bandcamp: its player takes background and link colours as part of the
  * URL, so a default of white is a white slab on a dark page.

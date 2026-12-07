@@ -17,8 +17,6 @@ use SugarCommerce\Embeds\Models\Platform;
 use SugarCommerce\Embeds\Models\Theme;
 
 /**
- * Trait Players
- *
  * Each pulls an id out of a URL, checks it against a strict pattern and
  * builds a fresh source from it: nothing pasted reaches an `src`.
  *

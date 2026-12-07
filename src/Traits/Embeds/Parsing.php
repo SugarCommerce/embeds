@@ -62,7 +62,7 @@ trait Parsing {
 			return null;
 		}
 
-		$parts = parse_url( $url );
+		$parts = wp_parse_url( $url );
 
 		if ( false === $parts || ! isset( $parts['host'] ) ) {
 			return null;

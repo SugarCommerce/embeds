@@ -141,7 +141,7 @@ link carries the name. `Platform::origins()` gives the `frame-src` list.
 ## Requirements
 
 * PHP 8.3 or later
-* WordPress 7.1 or later
+* WordPress 7.2 or later
 
 ## License
 

@@ -38,6 +38,13 @@ final class WordPressTest extends TestCase {
 		);
 	}
 
+	public function test_an_upright_video_is_no_wider_than_its_site_draws_it(): void {
+		$upright = (string) Embeds::embed( 'https://www.tiktok.com/@scout2015/video/6718335390845095173' )?->html();
+
+		$this->assertStringContainsString( 'aspect-ratio: 9 / 16; width: 100%; max-width: 325px;', $upright );
+		$this->assertStringNotContainsString( 'max-width', (string) Embeds::embed( 'https://youtu.be/dQw4w9WgXcQ' )?->html() );
+	}
+
 	public function test_an_audio_iframe_is_its_own_height(): void {
 		$html = Embeds::embed( 'https://soundcloud.com/artist/track' )->html( '', array( 'lazy' => false ) );
 

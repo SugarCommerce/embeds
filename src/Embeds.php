@@ -15,9 +15,10 @@ namespace SugarCommerce\Embeds;
 use SugarCommerce\Embeds\Models\Embed;
 use SugarCommerce\Embeds\Models\Platform;
 use SugarCommerce\Embeds\Models\Theme;
+use SugarCommerce\Embeds\Traits\Embeds\AudioPlayers;
 use SugarCommerce\Embeds\Traits\Embeds\Handlers;
 use SugarCommerce\Embeds\Traits\Embeds\Parsing;
-use SugarCommerce\Embeds\Traits\Embeds\Players;
+use SugarCommerce\Embeds\Traits\Embeds\VideoPlayers;
 
 /**
  * The one rule this library exists to keep: **the string that arrives is
@@ -35,7 +36,8 @@ use SugarCommerce\Embeds\Traits\Embeds\Players;
 final class Embeds {
 
 	use Parsing;
-	use Players;
+	use VideoPlayers;
+	use AudioPlayers;
 	use Handlers;
 
 	/**
@@ -91,12 +93,19 @@ final class Embeds {
 		}
 
 		return match ( $platform ) {
-			Platform::YouTube    => self::youtube( $parts['host'], $parts['path'], $parts['query'] ),
-			Platform::Vimeo      => self::vimeo( $parts['path'], $parts['query'] ),
-			Platform::SoundCloud => self::soundcloud( $parts['path'] ),
-			Platform::Spotify    => self::spotify( $parts['path'] ),
-			Platform::Bandcamp   => self::bandcamp( $parts['host'], $parts['path'], $theme ),
-			default              => null,
+			Platform::YouTube       => self::youtube( $parts['host'], $parts['path'], $parts['query'] ),
+			Platform::Vimeo         => self::vimeo( $parts['path'], $parts['query'] ),
+			Platform::TikTok        => self::tiktok( $parts['path'] ),
+			Platform::Loom          => self::loom( $parts['path'] ),
+			Platform::TED           => self::ted( $parts['path'] ),
+			Platform::SoundCloud    => self::soundcloud( $parts['path'] ),
+			Platform::Spotify       => self::spotify( $parts['path'] ),
+			Platform::Bandcamp      => self::bandcamp( $parts['host'], $parts['path'], $theme ),
+			Platform::Mixcloud      => self::mixcloud( $parts['path'], $parts['query'] ),
+			Platform::AppleMusic    => self::apple_music( $parts['path'], $parts['query'] ),
+			Platform::ApplePodcasts => self::apple_podcasts( $parts['path'], $parts['query'] ),
+			Platform::Deezer        => self::deezer( $parts['path'], $theme ),
+			default                 => null,
 		};
 	}
 }

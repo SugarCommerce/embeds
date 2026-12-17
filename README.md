@@ -18,10 +18,10 @@ field can be checked as it is saved.
 
 ## Features
 
-* Turn a YouTube, Vimeo, SoundCloud, Spotify or Bandcamp link into a player, or refuse it
+* Turn a link to a video (YouTube, Vimeo, TikTok, Loom, TED) or to audio (SoundCloud, Spotify, Bandcamp, Mixcloud, Apple Music, Apple Podcasts, Deezer) into a player, or refuse it
 * Write the iframe with every attribute escaped, a fixed sandbox, and the right shape — 16:9 for a video, 166 pixels for a track
 * Play YouTube from `youtube-nocookie.com`, so nobody gets a cookie for a video they never pressed play on
-* Recognise X, Instagram, TikTok, Bluesky, GitHub and the rest for a row of social links
+* Recognise X, Instagram, Bluesky, GitHub and the rest for a row of social links
 * Draw each platform's mark as inline SVG in the link's own colour
 * Answer a Bandcamp — or YouTube — URL pasted into a post before WordPress asks oEmbed
 * List the `frame-src` origins for a content security policy
@@ -69,10 +69,12 @@ width at its own height. Pass `'lazy' => false` for a player above the fold.
 
 To write your own element, the parts are there: `$embed->src`, `$embed->url`
 (the page to link to), `$embed->ratio` (`'16 / 9'`, or `''`), `$embed->height`
-and `$embed->title( $subject )`, translated.
+and `$embed->title( $subject )`, translated. For a player framed only once
+somebody has pressed play, `$embed->autoplay()` is the source that starts.
 
-Bandcamp's player takes its colours in the URL; pass `Theme::Dark` for a dark
-page. The others are the colour they are, and no option pretends otherwise.
+Bandcamp's and Deezer's players take the page's colour in the URL; pass
+`Theme::Dark` for a dark page. The others are the colour they are, and no
+option pretends otherwise.
 
 ## In post content
 
@@ -114,6 +116,10 @@ link carries the name. `Platform::origins()` gives the `frame-src` list.
   and embeds the platforms this only links to; it is not duplicated here.
 * **No Twitch player.** Its embed needs a `parent` naming every domain it
   appears on, and a wrong one is a black box rather than an error.
+* **No posts.** X, Instagram, Facebook, Threads and Bluesky embed a post at a
+  height only their own script knows; they are recognised and linked to.
+* **No short links.** `vm.tiktok.com` and `on.soundcloud.com` say where they
+  go only when asked, and nothing here asks.
 * **No Bandcamp artist page.** The player's album id is in the page's HTML,
   not its URL; take the URL from Bandcamp's own Share/Embed panel.
 

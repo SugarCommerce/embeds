@@ -59,6 +59,39 @@ final readonly class Embed {
 	}
 
 	/**
+	 * Whether this is a video taller than it is wide: TikTok's.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return bool
+	 */
+	public function portrait(): bool {
+		return '9 / 16' === $this->ratio;
+	}
+
+	/**
+	 * The source that starts playing as it loads.
+	 *
+	 * For a player framed only once somebody has pressed play, so that they
+	 * do not press it twice. A browser may still hold it to a second press.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string `$src` as it is for a player with no such setting:
+	 *                Spotify's, Bandcamp's, Apple's and Deezer's.
+	 */
+	public function autoplay(): string {
+		$setting = match ( $this->platform ) {
+			Platform::YouTube, Platform::Vimeo, Platform::TikTok, Platform::Loom, Platform::Mixcloud => 'autoplay=1',
+			Platform::TED        => 'autoplay=true',
+			Platform::SoundCloud => 'auto_play=true',
+			default              => '',
+		};
+
+		return '' === $setting ? $this->src : $this->src . ( str_contains( $this->src, '?' ) ? '&' : '?' ) . $setting;
+	}
+
+	/**
 	 * A description for the iframe's title attribute.
 	 *
 	 * An iframe with no title is announced as "frame" and nothing else,
@@ -91,8 +124,9 @@ final readonly class Embed {
 	 * - `referrerpolicy`: YouTube refuses to play without a referrer;
 	 *   `strict-origin-when-cross-origin` sends the site's origin and never
 	 *   the page's path or query.
-	 * - A video is full width at its aspect ratio; an audio player is full
-	 *   width at the height it was drawn for.
+	 * - A video is full width at its aspect ratio, and one taller than it is
+	 *   wide no wider than its site draws it; an audio player is full width
+	 *   at the height it was drawn for.
 	 *
 	 * @since 1.0.0
 	 *
@@ -115,7 +149,7 @@ final readonly class Embed {
 		);
 
 		if ( $this->responsive() ) {
-			$attributes['style'] = esc_attr( 'aspect-ratio: ' . $this->ratio . '; width: 100%; height: auto; border: 0;' );
+			$attributes['style'] = esc_attr( 'aspect-ratio: ' . $this->ratio . '; width: 100%;' . ( $this->portrait() ? ' max-width: 325px;' : '' ) . ' height: auto; border: 0;' );
 		} else {
 			$attributes['style']  = 'width: 100%; border: 0;';
 			$attributes['height'] = (string) $this->height;

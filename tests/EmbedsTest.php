@@ -132,6 +132,97 @@ final class EmbedsTest extends TestCase {
 		$this->assertSame( 352, $embed->height );
 	}
 
+	/**
+	 * Links as each site gives them out, what each is kept as and the player
+	 * each makes.
+	 *
+	 * @return array<string, array{0: string, 1: Platform, 2: string, 3: string, 4: string|int}>
+	 */
+	public static function site_urls(): array {
+		$tiktok = 'https://www.tiktok.com/player/v1/6718335390845095173';
+		$loom   = 'e5b8c04bca094dd8a5507925ab887002';
+		$mix    = 'https://player-widget.mixcloud.com/widget/iframe/?hide_cover=1&feed=%2Fspartacus%2Fparty-time%2F';
+		$apple  = 'music.apple.com/us/album/697194953';
+		$daily  = 'podcasts.apple.com/us/podcast/id1200361736';
+
+		return array(
+			'tiktok page'            => array( 'https://www.tiktok.com/@scout2015/video/6718335390845095173?is_from_webapp=1', Platform::TikTok, $tiktok, 'https://www.tiktok.com/@scout2015/video/6718335390845095173', '9 / 16' ),
+			'tiktok player'          => array( $tiktok . '?music_info=1', Platform::TikTok, $tiktok, '', '9 / 16' ),
+			'loom share'             => array( 'https://www.loom.com/share/' . $loom . '?sid=1', Platform::Loom, 'https://www.loom.com/embed/' . $loom, 'https://www.loom.com/share/' . $loom, '16 / 9' ),
+			'loom with its title'    => array( 'https://www.loom.com/share/My-Recording-' . $loom, Platform::Loom, 'https://www.loom.com/embed/' . $loom, 'https://www.loom.com/share/' . $loom, '16 / 9' ),
+			'ted talk'               => array( 'https://www.ted.com/talks/sir_ken_robinson_do_schools_kill_creativity?language=en', Platform::TED, 'https://embed.ted.com/talks/sir_ken_robinson_do_schools_kill_creativity', 'https://www.ted.com/talks/sir_ken_robinson_do_schools_kill_creativity', '16 / 9' ),
+			'mixcloud show'          => array( 'https://www.mixcloud.com/spartacus/party-time/', Platform::Mixcloud, $mix, 'https://www.mixcloud.com/spartacus/party-time/', 120 ),
+			'mixcloud player'        => array( $mix, Platform::Mixcloud, $mix, 'https://www.mixcloud.com/spartacus/party-time/', 120 ),
+			'apple music album'      => array( 'https://music.apple.com/us/album/discovery/697194953', Platform::AppleMusic, 'https://embed.' . $apple, 'https://' . $apple, 450 ),
+			'apple music song'       => array( 'https://music.apple.com/us/album/discovery/697194953?i=697195462', Platform::AppleMusic, 'https://embed.' . $apple . '?i=697195462', 'https://' . $apple . '?i=697195462', 175 ),
+			'apple music playlist'   => array( 'https://music.apple.com/us/playlist/todays-hits/pl.f4d106fed2bd41149aaacabb233eb5eb', Platform::AppleMusic, 'https://embed.music.apple.com/us/playlist/pl.f4d106fed2bd41149aaacabb233eb5eb', 'https://music.apple.com/us/playlist/pl.f4d106fed2bd41149aaacabb233eb5eb', 450 ),
+			'apple podcast'          => array( 'https://podcasts.apple.com/us/podcast/the-daily/id1200361736', Platform::ApplePodcasts, 'https://embed.' . $daily, 'https://' . $daily, 175 ),
+			'apple podcasts episode' => array( 'https://podcasts.apple.com/us/podcast/the-daily/id1200361736?i=1000700000000', Platform::ApplePodcasts, 'https://embed.' . $daily . '?i=1000700000000', 'https://' . $daily . '?i=1000700000000', 175 ),
+			'deezer track'           => array( 'https://www.deezer.com/en/track/3135556', Platform::Deezer, 'https://widget.deezer.com/widget/light/track/3135556', 'https://www.deezer.com/track/3135556', 150 ),
+			'deezer album player'    => array( 'https://widget.deezer.com/widget/dark/album/302127', Platform::Deezer, 'https://widget.deezer.com/widget/light/album/302127', 'https://www.deezer.com/album/302127', 300 ),
+		);
+	}
+
+	#[DataProvider( 'site_urls' )]
+	public function test_each_site_makes_its_own_player( string $url, Platform $platform, string $src, string $page, string|int $size ): void {
+		$embed = Embeds::embed( $url );
+
+		$this->assertNotNull( $embed );
+		$this->assertSame( $platform, $embed->platform );
+		$this->assertSame( $src, $embed->src );
+		$this->assertSame( $page, $embed->url );
+		$this->assertSame( $size, is_int( $size ) ? $embed->height : $embed->ratio );
+		$this->assertStringStartsWith( $platform->origin() . '/', $embed->src );
+	}
+
+	/**
+	 * Pages of those sites that are not one thing to play, and ids bent out
+	 * of shape.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function site_urls_with_no_player(): array {
+		return array(
+			'tiktok profile'        => array( 'https://www.tiktok.com/@scout2015' ),
+			'tiktok short link'     => array( 'https://vm.tiktok.com/ZMabcdefg/' ),
+			'tiktok wrong id'       => array( 'https://www.tiktok.com/@scout2015/video/67183353908450951x3' ),
+			'loom folder'           => array( 'https://www.loom.com/spaces/e5b8c04bca094dd8a5507925ab887002' ),
+			'loom wrong id'         => array( 'https://www.loom.com/share/e5b8c04b' ),
+			'ted speaker'           => array( 'https://www.ted.com/speakers/sir_ken_robinson' ),
+			'ted talk up a folder'  => array( 'https://www.ted.com/talks/..' ),
+			'mixcloud profile'      => array( 'https://www.mixcloud.com/spartacus/' ),
+			'mixcloud tab'          => array( 'https://www.mixcloud.com/spartacus/uploads/' ),
+			'mixcloud other feed'   => array( 'https://player-widget.mixcloud.com/widget/iframe/?feed=https%3A%2F%2Fevil.test%2Fa%2Fb' ),
+			'apple music artist'    => array( 'https://music.apple.com/us/artist/daft-punk/5468295' ),
+			'apple music no id'     => array( 'https://music.apple.com/us/album/discovery' ),
+			'apple podcasts charts' => array( 'https://podcasts.apple.com/us/charts' ),
+			'deezer artist'         => array( 'https://www.deezer.com/en/artist/27' ),
+			'deezer short link'     => array( 'https://link.deezer.com/s/30abcdef' ),
+			'soundcloud short link' => array( 'https://on.soundcloud.com/AbCdEf123' ),
+		);
+	}
+
+	#[DataProvider( 'site_urls_with_no_player' )]
+	public function test_a_page_with_nothing_to_play_is_known_but_not_framed( string $url ): void {
+		$this->assertNotNull( Embeds::platform( $url ) );
+		$this->assertNull( Embeds::embed( $url ) );
+	}
+
+	public function test_a_dark_page_gets_a_dark_deezer_player(): void {
+		$this->assertSame( 'https://widget.deezer.com/widget/dark/track/3135556', Embeds::embed( 'https://www.deezer.com/track/3135556', array(), Theme::Dark )?->src );
+	}
+
+	public function test_a_player_can_be_asked_to_start(): void {
+		$this->assertSame( 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1', Embeds::embed( 'https://youtu.be/dQw4w9WgXcQ' )?->autoplay() );
+		$this->assertSame( 'https://player.vimeo.com/video/123456789?h=abc123def456&autoplay=1', Embeds::embed( 'https://vimeo.com/123456789/abc123def456' )?->autoplay() );
+		$this->assertStringEndsWith( '&auto_play=true', (string) Embeds::embed( 'https://soundcloud.com/some-artist/midnight-drive' )?->autoplay() );
+		$this->assertStringEndsWith( '?autoplay=true', (string) Embeds::embed( 'https://www.ted.com/talks/sir_ken_robinson_do_schools_kill_creativity' )?->autoplay() );
+
+		$spotify = Embeds::embed( 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT' );
+
+		$this->assertSame( $spotify?->src, $spotify?->autoplay() );
+	}
+
 	public function test_bandcamp_takes_the_players_own_url_and_rebuilds_it(): void {
 		$embed = Embeds::embed(
 			'https://bandcamp.com/EmbeddedPlayer/track=1234567890/size=small/bgcol=333333/linkcol=ff0000/'

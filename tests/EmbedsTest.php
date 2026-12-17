@@ -13,6 +13,7 @@ namespace SugarCommerce\Embeds\Tests;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SugarCommerce\Embeds\Embeds;
+use SugarCommerce\Embeds\Logos;
 use SugarCommerce\Embeds\Models\Platform;
 use SugarCommerce\Embeds\Models\Theme;
 
@@ -397,7 +398,7 @@ final class EmbedsTest extends TestCase {
 	/* ─── Icons ──────────────────────────────────────────────────────── */
 
 	/**
-	 * Every platform, so a case added without a mark fails here.
+	 * Every platform, so a case added without a logo fails here.
 	 *
 	 * @return array<string, array{0: Platform}>
 	 */
@@ -411,29 +412,32 @@ final class EmbedsTest extends TestCase {
 		return $cases;
 	}
 
+	/**
+	 * The shape and a colour, and nothing else: no script, style or address.
+	 */
 	#[DataProvider( 'platforms' )]
-	public function test_every_platform_has_a_mark( Platform $platform ): void {
-		$path = $platform->icon_path();
-
-		$this->assertNotSame( '', $path );
-		// Path data and nothing else: no markup, no quotes, no URL.
-		$this->assertMatchesRegularExpression( '/^[MmZzLlHhVvCcSsQqTtAa0-9.,\s\-]+$/', $path );
+	public function test_every_platform_has_a_logo( Platform $platform ): void {
+		$this->assertSame( Logos::dir() . "/$platform->value.svg", $platform->logo() );
+		$this->assertMatchesRegularExpression(
+			'~^<svg xmlns="http://www\.w3\.org/2000/svg" viewBox="0 0 24 24" fill="#[0-9A-F]{6}"><path d="[MmZzLlHhVvCcSsQqTtAa0-9.,\s-]+"/></svg>\n\z~',
+			(string) file_get_contents( $platform->logo() )
+		);
 	}
 
 	#[DataProvider( 'platforms' )]
-	public function test_every_icon_is_one_filled_path( Platform $platform ): void {
+	public function test_every_icon_is_the_logo_in_the_texts_colour( Platform $platform ): void {
 		$svg = $platform->icon( 'h-5 w-5' );
 
 		$this->assertStringStartsWith( '<svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="', $svg );
 		$this->assertStringEndsWith( '"/></svg>', $svg );
-		$this->assertSame( 1, substr_count( $svg, '<path' ) );
-		$this->assertStringContainsString( $platform->icon_path(), $svg );
+		$this->assertSame( strstr( (string) file_get_contents( $platform->logo() ), '<path' ), strstr( $svg, '<path' ) . "\n" );
 	}
 
-	public function test_marks_are_distinct(): void {
-		$paths = array_map( static fn( Platform $platform ): string => $platform->icon_path(), Platform::cases() );
+	public function test_every_logo_is_a_platforms_and_its_own(): void {
+		$files = (array) glob( Logos::dir() . '/*.svg' );
 
-		$this->assertSame( $paths, array_values( array_unique( $paths ) ) );
+		$this->assertCount( count( Platform::cases() ), $files );
+		$this->assertCount( count( $files ), array_unique( array_map( 'md5_file', $files ) ) );
 	}
 
 	public function test_an_icon_with_no_class_has_no_class_attribute(): void {

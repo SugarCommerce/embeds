@@ -22,7 +22,7 @@ field can be checked as it is saved.
 * Write the iframe with every attribute escaped, a fixed sandbox, and the right shape — 16:9 for a video, 166 pixels for a track
 * Play YouTube from `youtube-nocookie.com`, so nobody gets a cookie for a video they never pressed play on
 * Recognise X, Instagram, Bluesky, GitHub and the rest for a row of social links
-* Draw each platform's mark as inline SVG in the link's own colour
+* Show each platform's logo: a file in its own colour, or inline SVG in the colour of the text
 * Answer a Bandcamp — or YouTube — URL pasted into a post before WordPress asks oEmbed
 * List the `frame-src` origins for a content security policy
 
@@ -106,9 +106,9 @@ printf(
 );
 ```
 
-Marks are from [Simple Icons](https://simpleicons.org) (CC0), copied in rather
-than fetched, filled with `currentColor` and hidden from screen readers — the
-link carries the name. `Platform::origins()` gives the `frame-src` list.
+`icon()` is a logo in the colour of the text, hidden from screen readers: the
+link carries the name. `$platform->logo()` is its file, in the platform's own
+colour. `Platform::origins()` gives the `frame-src` list.
 
 ## What it does not do
 
@@ -129,6 +129,8 @@ link carries the name. `Platform::origins()` gives the `frame-src` list.
   reading a link, building a player and the WordPress handlers.
 * `src/Models/`: data shapes. `Embed.php` is everything an iframe needs,
   `Platform.php` the closed list of services and `Theme.php` light or dark.
+* `assets/logos/`: a file a platform, from [Simple Icons](https://simpleicons.org)
+  (CC0); `php bin/update-logos.php <version>` fetches them.
 
 ## Security
 

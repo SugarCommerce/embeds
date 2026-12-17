@@ -17,6 +17,9 @@
 /.phpunit.result.cache export-ignore
 /.phpunit.cache export-ignore
 
+# What fetches the logos
+/bin export-ignore
+
 # Continuous integration
 /.github export-ignore
 

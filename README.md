@@ -66,6 +66,8 @@ downloads. `referrerpolicy` is `strict-origin-when-cross-origin`, because
 YouTube refuses to play without a referrer and the page's path is nobody's
 business. A video is full width at its aspect ratio; an audio player is full
 width at its own height. Pass `'lazy' => false` for a player above the fold.
+A script that frames a player itself, once somebody presses play, gives its
+iframe `Embed::SANDBOX`, the same sandbox.
 
 To write your own element, the parts are there: `$embed->src`, `$embed->url`
 (the page to link to), `$embed->ratio` (`'16 / 9'`, or `''`), `$embed->height`
@@ -108,7 +110,12 @@ printf(
 
 `icon()` is a logo in the colour of the text, hidden from screen readers: the
 link carries the name. `$platform->logo()` is its file, in the platform's own
-colour. `Platform::origins()` gives the `frame-src` list.
+colour. `Platform::origins()` gives the `frame-src` list -- of every player,
+or of those you name, such as the ones that play only sound (`audio()`):
+
+```php
+$audio = Platform::origins( array_filter( Platform::cases(), fn( Platform $one ) => $one->audio() ) );
+```
 
 ## What it does not do
 

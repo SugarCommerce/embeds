@@ -146,6 +146,22 @@ enum Platform: string {
 	}
 
 	/**
+	 * Whether this platform's player plays sound alone: a track, an album, an
+	 * episode, a mix -- no picture moving. With origins(), the places a
+	 * script that frames only audio players may frame from.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return bool
+	 */
+	public function audio(): bool {
+		return match ( $this ) {
+			self::SoundCloud, self::Bandcamp, self::Spotify, self::Mixcloud, self::AppleMusic, self::ApplePodcasts, self::Deezer => true,
+			default => false,
+		};
+	}
+
+	/**
 	 * The origin an embed for this platform is served from.
 	 *
 	 * This is what belongs in a `frame-src` content security policy

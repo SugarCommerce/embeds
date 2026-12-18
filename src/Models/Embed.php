@@ -23,6 +23,17 @@ namespace SugarCommerce\Embeds\Models;
 final readonly class Embed {
 
 	/**
+	 * Every player's sandbox: scripts and its own origin, a popup --
+	 * unsandboxed, so the page it opens works -- for its "watch on" link,
+	 * and presentation for fullscreen. Never top navigation, forms or
+	 * downloads. For a script that frames a player itself, so its iframe
+	 * is sandboxed as iframe() sandboxes one.
+	 *
+	 * @since 1.0.0
+	 */
+	public const string SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation';
+
+	/**
 	 * Hold an embed's parts.
 	 *
 	 * Built by Embeds::embed(). Constructing one by hand bypasses every
@@ -117,10 +128,7 @@ final readonly class Embed {
 	/**
 	 * The iframe, written once and carefully, every attribute escaped.
 	 *
-	 * - `sandbox`: every player here needs scripts and its own origin, a
-	 *   popup — unsandboxed, so the page it opens works — for its "watch on"
-	 *   link, and presentation for fullscreen. Never top navigation, forms
-	 *   or downloads.
+	 * - `sandbox`: SANDBOX.
 	 * - `referrerpolicy`: YouTube refuses to play without a referrer;
 	 *   `strict-origin-when-cross-origin` sends the site's origin and never
 	 *   the page's path or query.
@@ -157,7 +165,7 @@ final readonly class Embed {
 
 		$attributes['loading']        = $args['lazy'] ? 'lazy' : '';
 		$attributes['referrerpolicy'] = 'strict-origin-when-cross-origin';
-		$attributes['sandbox']        = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation';
+		$attributes['sandbox']        = self::SANDBOX;
 		$attributes['allow']          = 'encrypted-media; fullscreen; picture-in-picture';
 
 		$html = '<iframe';

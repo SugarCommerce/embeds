@@ -174,6 +174,9 @@ final class EmbedsTest extends TestCase {
 		$this->assertSame( $page, $embed->url );
 		$this->assertSame( $size, is_int( $size ) ? $embed->height : $embed->ratio );
 		$this->assertStringStartsWith( $platform->origin() . '/', $embed->src );
+
+		// An audio player is drawn at a height, a video at its ratio.
+		$this->assertSame( is_int( $size ), $platform->audio() );
 	}
 
 	/**
@@ -385,6 +388,41 @@ final class EmbedsTest extends TestCase {
 			$this->assertStringStartsWith( 'https://', $origin );
 			$this->assertSame( $origin, rtrim( $origin, '/' ) );
 		}
+	}
+
+	public function test_the_audio_players_are_those_drawn_at_a_height(): void {
+		$players = array(
+			'https://youtu.be/dQw4w9WgXcQ',
+			'https://vimeo.com/123456789',
+			'https://soundcloud.com/some-artist/midnight-drive',
+			'https://bandcamp.com/EmbeddedPlayer/album=1234567890/',
+			'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT',
+		);
+
+		foreach ( $players as $url ) {
+			$embed = Embeds::embed( $url );
+
+			$this->assertNotNull( $embed, $url );
+			$this->assertSame( ! $embed->responsive(), $embed->platform->audio(), $url );
+		}
+
+		// Nothing that frames no player plays sound.
+		foreach ( Platform::cases() as $platform ) {
+			$this->assertTrue( $platform->embeddable() || ! $platform->audio(), $platform->value );
+		}
+
+		$this->assertSame(
+			array(
+				'https://w.soundcloud.com',
+				'https://bandcamp.com',
+				'https://open.spotify.com',
+				'https://player-widget.mixcloud.com',
+				'https://embed.music.apple.com',
+				'https://embed.podcasts.apple.com',
+				'https://widget.deezer.com',
+			),
+			Platform::origins( array_filter( Platform::cases(), static fn( Platform $one ): bool => $one->audio() ) )
+		);
 	}
 
 	public function test_an_iframe_title_names_the_platform(): void {

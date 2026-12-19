@@ -1,6 +1,6 @@
 {
     "name": "sugarcommerce/embeds",
-    "description": "Turn a URL somebody pasted into a WordPress page into a player you can safely frame: a closed list of platforms, exact host matching, a src rebuilt from validated parts, the iframe escaped, and every platform's mark as an icon.",
+    "description": "Turn pasted links into safe embedded players for WordPress.",
     "homepage": "https://github.com/SugarCommerce/embeds",
     "type": "library",
     "license": "GPL-2.0-or-later",
